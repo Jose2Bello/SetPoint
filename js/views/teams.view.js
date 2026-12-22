@@ -7,6 +7,8 @@ import { storage } from '../utils/storage.js';
 import { SPORTS } from '../sports-terms.js';
 import { toast } from '../components/toast.js';
 import { confirmAction } from '../components/confirm-dialog.js';
+import { icon } from '../components/icons.js';
+import { pageHeader, emptyState } from '../utils/ui.js';
 
 // Obtenemos las claves directamente del objeto SPORTS
 const SPORT_KEYS = Object.keys(SPORTS || {});
@@ -23,20 +25,15 @@ function getTeamSport(team, fallbackSport = '') {
 }
 
 export async function renderTeams(container) {
-    const footer = document.querySelector('footer');
-    if (footer) {
-        footer.style.display = 'none';
-    }
     const activeLeagueId = Number(storage.getActiveLeagueId());
 
     if (!activeLeagueId) {
-        container.innerHTML = `
-            <div class="glass-card text-center" style="padding: 3rem 1.5rem;">
-                <h2 class="text-xl font-bold mb-2">No hay ninguna liga activa</h2>
-                <p class="text-secondary mb-4">Selecciona o crea una liga activa para gestionar sus equipos.</p>
-                <a href="#leagues" class="btn btn-primary">Ir a Ligas</a>
-            </div>
-        `;
+        container.innerHTML = emptyState({
+            icon: 'shield',
+            title: 'No hay ninguna liga activa',
+            message: 'Selecciona o crea una liga activa para gestionar sus equipos.',
+            action: `<a href="#leagues" class="btn btn-primary">${icon('trophy', { size: 17 })}<span>Ir a Ligas</span></a>`
+        });
         return;
     }
 
@@ -65,50 +62,40 @@ function renderListView(container, teams, activeLeagueId, initialSportFilter, le
         const filteredTeams = teams.filter(t => getSport(t) === currentSportFilter);
 
         container.innerHTML = `
-            <div class="teams-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
-                <div>
-                    <h1 class="text-2xl font-bold">Gestión de Equipos</h1>
-                    <p class="text-sm text-muted">Administra los clubes organizados por disciplina deportiva</p>
-                </div>
-                <button id="btnNewTeam" class="btn btn-primary text-sm">+ Nuevo Equipo</button>
-            </div>
+            ${pageHeader({
+                icon: 'shield',
+                title: 'Gestión de Equipos',
+                subtitle: 'Administra los clubes organizados por disciplina deportiva',
+                actions: `<button id="btnNewTeam" class="btn btn-primary btn-sm">${icon('plus', { size: 16 })}<span>Nuevo Equipo</span></button>`
+            })}
 
             <!-- NAVEGACIÓN POR PESTAÑAS (DEPORTES) -->
-            <div class="sports-tabs-bar" style="display: flex; gap: 0.5rem; overflow-x: auto; margin-bottom: 1.5rem; padding-bottom: 0.5rem;">
+            <div class="sports-tabs-bar">
                 ${SPORT_KEYS.map(key => {
                     const sportKeyNormalized = key.toLowerCase();
                     const sportData = SPORTS[key] || { name: key, icon: '🏆' };
-                    
+
                     // Cuenta los equipos asociados a esta disciplina
                     const count = teams.filter(t => getSport(t) === sportKeyNormalized).length;
                     const isActive = sportKeyNormalized === currentSportFilter;
 
                     return `
-                        <button type="button" class="tab-btn ${isActive ? 'active' : ''}" data-sport="${sportKeyNormalized}" style="
-                            display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border-radius: 8px;
-                            border: none; cursor: pointer; font-weight: 500; white-space: nowrap; transition: all 0.2s ease;
-                            background: ${isActive ? '#3b82f6' : 'rgba(255, 255, 255, 0.05)'};
-                            color: ${isActive ? '#ffffff' : '#94a3b8'};
-                        ">
+                        <button type="button" class="tab-btn ${isActive ? 'active' : ''}" data-sport="${sportKeyNormalized}" aria-pressed="${isActive}">
                             <span>${sportData.icon || '🏆'}</span>
                             <span>${sportData.name || key}</span>
-                            <span style="
-                                background: ${isActive ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.3)'};
-                                padding: 0.15rem 0.5rem; border-radius: 12px; font-size: 0.75rem;
-                            ">${count}</span>
+                            <span class="tab-count">${count}</span>
                         </button>
                     `;
                 }).join('')}
             </div>
 
-            ${filteredTeams.length === 0 ? `
-                <div class="glass-card text-center" style="padding: 3rem 1.5rem;">
-                    <h2 class="font-bold" style="margin: 0 0 0.75rem 0; font-size: 1.5rem; color: var(--color-text-primary);">No hay equipos de ${SPORTS[currentSportFilter]?.name || 'este deporte'}</h2>
-                    <p class="text-secondary" style="margin: 0 auto 1.5rem auto; max-width: 420px; line-height: 1.6;">Comienza registrando los equipos participantes en esta disciplina.</p>
-                    <button id="btnNewTeamEmpty" class="btn btn-primary">Registrar Primer Equipo</button>
-                </div>
-            ` : `
-                <div class="teams-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem;">
+            ${filteredTeams.length === 0 ? emptyState({
+                icon: 'shield',
+                title: `No hay equipos de ${SPORTS[currentSportFilter]?.name || 'este deporte'}`,
+                message: 'Comienza registrando los equipos participantes en esta disciplina.',
+                action: `<button id="btnNewTeamEmpty" class="btn btn-primary">${icon('plus', { size: 17 })}<span>Registrar primer equipo</span></button>`
+            }) : `
+                <div class="teams-grid">
                     ${filteredTeams.map(team => renderTeamCard(team)).join('')}
                 </div>
             `}
@@ -145,10 +132,10 @@ function renderTeamCard(team) {
                 </div>
             </div>
 
-            <div class="team-card-actions" style="width: 100%; padding: 1rem; display: flex; gap: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.05); background: rgba(0, 0, 0, 0.1); box-sizing: border-box;">
+            <div class="team-card-actions">
                 <a href="#team/${team.id}" class="btn btn-sm btn-secondary" style="flex: 1; text-align: center;">Ver Detalle</a>
-                <button class="btn btn-sm btn-secondary btn-edit-team" data-id="${team.id}">✏️</button>
-                <button class="btn btn-sm btn-danger btn-delete-team" data-id="${team.id}">🗑️</button>
+                <button type="button" class="btn btn-sm btn-icon btn-secondary btn-edit-team" data-id="${team.id}" title="Editar equipo" aria-label="Editar ${team.name}">${icon('edit', { size: 15 })}</button>
+                <button type="button" class="btn btn-sm btn-icon btn-danger btn-delete-team" data-id="${team.id}" title="Eliminar equipo" aria-label="Eliminar ${team.name}">${icon('trash', { size: 15 })}</button>
             </div>
         </div>
     `;

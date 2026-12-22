@@ -24,6 +24,43 @@
 .landing-hero-text {
     max-width: 720px;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.landing-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: var(--border-radius-full);
+    background: rgba(var(--color-accent-rgb), 0.12);
+    border: 1px solid rgba(var(--color-accent-rgb), 0.25);
+    color: #93c5fd;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.landing-sports-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 auto 1.5rem;
+}
+
+.landing-sports-row span {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.7rem;
+    border-radius: var(--border-radius-full);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--color-border);
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
 }
 
 .landing-hero-title {
@@ -54,10 +91,6 @@
 }
 
 .landing-cta-row .btn {
-    padding: 0.75rem 1.5rem;
-    font-size: 0.95rem;
-    font-weight: 600;
-    border-radius: 8px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -191,6 +224,12 @@
     border-color: var(--color-accent);
 }
 
+.landing-match-row:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-color: var(--color-accent);
+}
+
 .landing-match-top {
     display: flex;
     justify-content: space-between;
@@ -316,8 +355,20 @@
 
 .landing-steps-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+@media (max-width: 1100px) {
+    .landing-steps-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .landing-steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .landing-step {
@@ -372,6 +423,10 @@
     }
 
     .landing-step {
-        padding: 1.25rem;
+        padding: 1rem;
+    }
+
+    .landing-steps-grid {
+        grid-template-columns: 1fr;
     }
 }

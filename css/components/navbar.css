@@ -1,0 +1,299 @@
+/* css/components/navbar.css */
+
+.site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: var(--color-header-bg);
+    border-bottom: 1px solid var(--color-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    height: var(--header-height);
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+/* ---------- Marca ---------- */
+.nav-brand {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+}
+
+.brand-link {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 12px;
+}
+
+.brand-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+
+.logo-grid-container {
+    width: fit-content;
+    max-width: 170px;
+    height: 46px;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.brand-logo-img {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+    transform: scale(1.18);
+    transform-origin: center;
+}
+
+.brand-link:hover .logo-grid-container {
+    transform: translateY(-1px);
+    border-color: rgba(var(--color-accent-rgb), 0.55);
+}
+
+/* ---------- Enlaces principales ---------- */
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0 auto;
+    min-width: 0;
+}
+
+.nav-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.nav-links a .icon {
+    opacity: 0.75;
+    transition: opacity var(--transition-fast);
+}
+
+.nav-links a:hover {
+    color: var(--color-text-primary);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-links a:hover .icon {
+    opacity: 1;
+}
+
+.nav-links a.is-active {
+    color: var(--color-text-primary);
+    background: rgba(var(--color-accent-rgb), 0.16);
+    box-shadow: inset 0 0 0 1px rgba(var(--color-accent-rgb), 0.28);
+}
+
+.nav-links a.is-active .icon {
+    color: var(--color-accent);
+    opacity: 1;
+}
+
+.nav-links a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* ---------- Liga activa + toggle ---------- */
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.nav-league-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 230px;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--border-radius-full);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--color-border);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.nav-league-chip:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--color-border-hover);
+    color: var(--color-text-primary);
+}
+
+.nav-league-chip.is-active {
+    background: rgba(var(--color-accent-rgb), 0.12);
+    border-color: rgba(var(--color-accent-rgb), 0.3);
+    color: var(--color-text-primary);
+}
+
+.nav-league-chip .icon {
+    color: var(--color-accent);
+}
+
+.nav-league-chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-league-chip:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.nav-toggle {
+    display: none;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-primary);
+}
+
+.nav-toggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- Menú móvil desplegable ---------- */
+.nav-mobile {
+    display: none;
+    position: absolute;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    padding: 0.75rem 1rem 1rem;
+    background: rgba(11, 15, 25, 0.97);
+    border-bottom: 1px solid var(--color-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--shadow-lg);
+}
+
+.nav-mobile.is-open {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    animation: fadeIn 0.18s ease both;
+}
+
+.nav-mobile a {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+}
+
+.nav-mobile a .icon {
+    color: var(--color-text-muted);
+}
+
+.nav-mobile a:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--color-text-primary);
+}
+
+.nav-mobile a.is-active {
+    background: rgba(var(--color-accent-rgb), 0.16);
+    color: var(--color-text-primary);
+    box-shadow: inset 0 0 0 1px rgba(var(--color-accent-rgb), 0.28);
+}
+
+.nav-mobile a.is-active .icon {
+    color: var(--color-accent);
+}
+
+.nav-mobile-league {
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.82rem;
+    color: var(--color-text-secondary);
+}
+
+/* ---------- Breakpoints ---------- */
+@media (max-width: 1120px) {
+    .nav-links a {
+        padding: 0.45rem 0.6rem;
+        font-size: 0.86rem;
+    }
+
+    .nav-links a .icon {
+        display: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .nav-links {
+        display: none;
+    }
+
+    .nav-league-chip {
+        display: none;
+    }
+
+    .nav-toggle {
+        display: inline-flex;
+    }
+
+    .header-inner {
+        height: 64px;
+        padding: 0 1rem;
+        gap: 0.75rem;
+    }
+
+    .site-header {
+        --header-height: 64px;
+    }
+
+    .logo-grid-container {
+        height: 42px;
+        max-width: 150px;
+    }
+}
+
+@media (max-width: 420px) {
+    .logo-grid-container {
+        height: 38px;
+        max-width: 132px;
+        padding: 0 4px;
+    }
+
+    .brand-logo-img {
+        transform: scale(1.08);
+    }
+}

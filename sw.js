@@ -1,5 +1,5 @@
 /* Service Worker: SetPoint PWA */
-const CACHE_NAME = 'setpoint-v21';
+const CACHE_NAME = 'setpoint-v22';
 const APP_SHELL = [
     './',
     './index.html',
@@ -12,6 +12,11 @@ const APP_SHELL = [
     './css/utilities.css',
     './css/animations.css',
     './css/components/forms.css',
+    './css/components/ui.css',
+    './css/components/navbar.css',
+    './js/components/icons.js',
+    './js/utils/ui.js',
+    './js/views/bracket.view.js',
     './css/views/players.css',
     './css/views/dashboard.css',
     './css/views/leagues.css',

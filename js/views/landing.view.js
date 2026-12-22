@@ -7,6 +7,8 @@ import { getSportConfig } from '../sports-terms.js';
 import { standingsService } from '../services/standings.service.js';
 import { storage } from '../utils/storage.js';
 import { escapeHTML } from '../utils/dom.js';
+import { icon } from '../components/icons.js';
+import { emptyState } from '../utils/ui.js';
 
 const STEPS = [
     { title: 'Crea tu liga', desc: 'Elige deporte, modalidad y vueltas. Todo lo que crees después pertenece a esa liga.' },
@@ -32,6 +34,11 @@ export function renderLandingView(container, onNavigateToApp) {
     const heroText = document.createElement('div');
     heroText.className = 'landing-hero-text';
 
+    const eyebrow = document.createElement('span');
+    eyebrow.className = 'landing-hero-eyebrow';
+    eyebrow.innerHTML = `${icon('sparkles', { size: 14 })}<span>Gestión deportiva todo en uno</span>`;
+    heroText.appendChild(eyebrow);
+
     const h1 = document.createElement('h1');
     h1.className = 'landing-hero-title';
     h1.innerHTML = 'Bienvenido a <span class="landing-brand">SetPoint</span>';
@@ -42,18 +49,24 @@ export function renderLandingView(container, onNavigateToApp) {
     subtitle.textContent = 'La plataforma todo en uno para administrar ligas, torneos, plantillas y estadísticas de tus deportes favoritos. Todo offline, sin servidor.';
     heroText.appendChild(subtitle);
 
+    const sportsRow = document.createElement('div');
+    sportsRow.className = 'landing-sports-row';
+    sportsRow.innerHTML = '<span>⚽ Fútbol</span><span>🏀 Básquetbol</span><span>🏐 Vóleibol</span>';
+    heroText.appendChild(sportsRow);
+
     const ctaRow = document.createElement('div');
     ctaRow.className = 'landing-cta-row';
 
     const mainCta = document.createElement('button');
-    mainCta.className = 'btn btn-primary';
+    mainCta.type = 'button';
+    mainCta.className = 'btn btn-primary btn-lg';
     mainCta.textContent = 'Ir al Dashboard';
     ctaRow.appendChild(mainCta);
 
     const secondaryCta = document.createElement('a');
-    secondaryCta.className = 'btn btn-secondary';
+    secondaryCta.className = 'btn btn-secondary btn-lg';
     secondaryCta.href = '#leagues';
-    secondaryCta.textContent = 'Ver Ligas';
+    secondaryCta.innerHTML = `${icon('trophy', { size: 17 })}<span>Ver Ligas</span>`;
     ctaRow.appendChild(secondaryCta);
 
     heroText.appendChild(ctaRow);
@@ -113,20 +126,17 @@ export function renderLandingView(container, onNavigateToApp) {
 
         // CTA principal contextual
         if (leagues.length === 0) {
-            mainCta.textContent = 'Crear mi primera Liga';
+            mainCta.innerHTML = `${icon('plus', { size: 18 })}<span>Crear mi primera Liga</span>`;
             mainCta.onclick = () => go('leagues');
         } else {
+            mainCta.innerHTML = `<span>Ir al Dashboard</span>${icon('arrowRight', { size: 18 })}`;
             mainCta.onclick = () => onNavigateToApp();
         }
 
         if (!league) {
-            contentArea.innerHTML = `
-                <div class="landing-empty-state glass-card">
-                    <h2>Empecemos</h2>
-                    <p>Crea tu primera liga para comenzar a administrar equipos, jugadores y partidos.</p>
-                    <a href="#leagues" class="btn btn-primary">+ Crear Liga</a>
-                </div>
-            `;
+            // Sin liga activa: el hero ya ofrece la acción principal, evitamos duplicar el CTA
+            contentArea.innerHTML = '';
+            contentArea.style.display = 'none';
             return;
         }
 
@@ -145,9 +155,17 @@ export function renderLandingView(container, onNavigateToApp) {
             return;
         }
 
+        contentArea.style.display = '';
         contentArea.innerHTML = renderLeagueSummary(league, teams, players, matches);
         contentArea.querySelectorAll('[data-match-link]').forEach(el => {
-            el.addEventListener('click', () => go('match/' + el.getAttribute('data-match-link')));
+            const open = () => go('match/' + el.getAttribute('data-match-link'));
+            el.addEventListener('click', open);
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    open();
+                }
+            });
         });
     })();
 }
@@ -182,7 +200,7 @@ function renderLeagueSummary(league, teams, players, matches) {
             ? `<span class="landing-match-score">${m.score?.home ?? 0} - ${m.score?.away ?? 0}</span>`
             : '<span class="landing-match-vs">VS</span>';
         return `
-            <div class="landing-match-row" data-match-link="${m.id}">
+            <div class="landing-match-row" data-match-link="${m.id}" role="button" tabindex="0" aria-label="Ver partido ${homeName} contra ${awayName}">
                 <div class="landing-match-top">
                     <div class="landing-match-teams">
                         <span class="fw-bold">${homeName}</span>
@@ -200,18 +218,10 @@ function renderLeagueSummary(league, teams, players, matches) {
     };
 
     return `
-        <div class="landing-league-header">
-            <div class="landing-league-info">
-                <h2>${escapeHTML(league.name)}</h2>
-                <div class="landing-league-meta">
-                    <span class="badge">${escapeHTML(sport.name)}</span>
-                    <span class="badge">${escapeHTML(league.season || 'Temporada actual')}</span>
-                    <span class="badge">${modeLabel}</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="landing-stats-grid">
+        <div class="glass-panel landing-panel">
+            <h3 class="landing-panel-title">${escapeHTML(league.name)}</h3>
+            <p class="text-sm text-secondary" style="margin: 0 0 0.75rem;">Temporada ${escapeHTML(league.season || 'actual')} · ${escapeHTML(modeLabel)}</p>
+            <div class="landing-stats-grid">
             <div class="landing-stat-card glass-card">
                 <div class="landing-stat-num">${teams.length}</div>
                 <div class="landing-stat-label">Equipos</div>

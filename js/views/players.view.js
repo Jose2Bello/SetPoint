@@ -6,6 +6,8 @@ import { initDB } from '../db/connection.js';
 import { getSportConfig } from '../sports-terms.js';
 import { toast } from '../components/toast.js';
 import { debounce } from '../utils/debounce.js';
+import { icon } from '../components/icons.js';
+import { pageHeader, emptyState } from '../utils/ui.js';
 
 const DEFAULT_AVATAR = 'assets/no-image.webp';
 const UPLOAD_ICON = 'assets/upload-icon.png';
@@ -17,12 +19,12 @@ export async function renderPlayersView(container) {
 
     const activeLeague = await getActiveLeague();
     if (!activeLeague) {
-        container.innerHTML = `
-            <div class="glass-panel text-center" style="padding: 2rem;">
-                <h2>No hay una liga activa seleccionada</h2>
-                <p class="text-muted">Selecciona o crea una liga primero para ver sus jugadores.</p>
-            </div>
-        `;
+        container.innerHTML = emptyState({
+            icon: 'user',
+            title: 'No hay una liga activa seleccionada',
+            message: 'Selecciona o crea una liga primero para ver y gestionar sus jugadores.',
+            action: `<a href="#leagues" class="btn btn-primary">${icon('trophy', { size: 17 })}<span>Ir a Ligas</span></a>`
+        });
         return;
     }
 
@@ -39,38 +41,46 @@ export async function renderPlayersView(container) {
     const sportConfig = getSportConfig(activeLeague.sport);
 
     container.innerHTML = `
-        <div class="players-view-container" style="display: flex; flex-direction: column; gap: 2rem;">
-            
+        <div class="players-view-container" style="display: flex; flex-direction: column; gap: 1.75rem;">
+
             <!-- Encabezado y Acciones -->
-            <div class="section-header-flex" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-                <div>
-                    <h1 style="margin: 0;">Gestión de atletas</h1>
-                    <p class="text-muted" style="margin: 0.25rem 0 0 0;">Liga activa: <strong>${activeLeague.name}</strong></p>
-                </div>
-                <button id="btn-new-player" class="btn btn-primary">+ Nuevo Jugador</button>
-            </div>
+            ${pageHeader({
+                icon: 'user',
+                title: 'Gestión de Atletas',
+                subtitle: `Liga activa: <strong>${activeLeague.name}</strong>`,
+                actions: `<button id="btn-new-player" class="btn btn-primary btn-sm">${icon('plus', { size: 16 })}<span>Nuevo Jugador</span></button>`
+            })}
 
             <!-- 1. BÚSQUEDA Y LISTA GENERAL (ARRIBA) -->
             <div class="glass-panel" style="padding: 1.5rem; border-radius: 12px; background: var(--color-bg-card);">
                 <h3 style="margin-top: 0; margin-bottom: 1rem;">Todos los Jugadores</h3>
-                
-                <div class="filters-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
-                    <input type="text" id="search-player-input" class="form-control" placeholder="Buscar por nombre..." />
-                    
-                    <select id="filter-team-select" class="form-control">
-                        <option value="">Todos los equipos</option>
-                        ${teams.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}
-                    </select>
 
-                    <select id="filter-position-select" class="form-control">
-                        <option value="">Todas las posiciones</option>
-                        <option value="Portero">Portero</option>
-                        <option value="Defensa">Defensa</option>
-                        <option value="Mediocampista">Mediocampista</option>
-                        <option value="Delantero">Delantero</option>
-                    </select>
+                <div class="filters-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; align-items: end;">
+                    <div>
+                        <label for="search-player-input">Buscar</label>
+                        <input type="text" id="search-player-input" class="form-control" placeholder="Buscar por nombre..." />
+                    </div>
 
-                    <button id="btn-clear-filters" class="btn btn-secondary">Limpiar</button>
+                    <div>
+                        <label for="filter-team-select">Equipo</label>
+                        <select id="filter-team-select" class="form-control">
+                            <option value="">Todos los equipos</option>
+                            ${teams.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filter-position-select">Posición</label>
+                        <select id="filter-position-select" class="form-control">
+                            <option value="">Todas las posiciones</option>
+                            <option value="Portero">Portero</option>
+                            <option value="Defensa">Defensa</option>
+                            <option value="Mediocampista">Mediocampista</option>
+                            <option value="Delantero">Delantero</option>
+                        </select>
+                    </div>
+
+                    <button id="btn-clear-filters" class="btn btn-secondary">${icon('refresh', { size: 16 })}<span>Limpiar</span></button>
                 </div>
 
                 <div id="players-results-grid" class="cards-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;">
@@ -242,7 +252,12 @@ function renderTopScorersHTML(players, teamMap, sportConfig) {
 
 function renderPlayerCards(container, players, teamMap, sportConfig) {
     if (players.length === 0) {
-        container.innerHTML = `<p class="text-muted" style="grid-column: 1 / -1; text-align: center; padding: 2rem;">No se encontraron jugadores que coincidan con la búsqueda.</p>`;
+        container.innerHTML = emptyState({
+            icon: 'search',
+            tone: 'muted',
+            title: 'Sin resultados',
+            message: 'No se encontraron jugadores que coincidan con la búsqueda.'
+        });
         return;
     }
 

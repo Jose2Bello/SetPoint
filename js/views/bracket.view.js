@@ -4,6 +4,8 @@ import { getTeamsByLeague } from '../db/teams.db.js';
 import { getAllMatches } from '../db/matches.db.js';
 import { getSportConfig } from '../sports-terms.js';
 import { renderBracketTab } from './leagues.view.js';
+import { icon } from '../components/icons.js';
+import { emptyState } from '../utils/ui.js';
 
 export async function renderBracketView(container, params) {
     const leagueId = Number(params.id);
@@ -15,20 +17,12 @@ export async function renderBracketView(container, params) {
     const league = await getLeagueById(leagueId);
     if (!league) {
         container.textContent = '';
-        const emptyDiv = document.createElement('div');
-        emptyDiv.className = 'empty-state';
-
-        const h2 = document.createElement('h2');
-        h2.textContent = 'Liga no encontrada';
-        emptyDiv.appendChild(h2);
-
-        const a = document.createElement('a');
-        a.href = '#leagues';
-        a.className = 'btn btn-primary';
-        a.textContent = 'Ir a Ligas';
-        emptyDiv.appendChild(a);
-
-        container.appendChild(emptyDiv);
+        container.innerHTML = emptyState({
+            icon: 'trophy',
+            title: 'Liga no encontrada',
+            message: 'La liga que buscas no existe o fue eliminada.',
+            action: `<a href="#leagues" class="btn btn-primary">${icon('arrowLeft', { size: 17 })}<span>Ir a Ligas</span></a>`
+        });
         return;
     }
 

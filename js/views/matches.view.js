@@ -8,6 +8,8 @@ import { finalizeMatch, undoMatch } from '../db/transactions.js';
 import { getSportConfig } from '../sports-terms.js';
 import { toast } from '../components/toast.js';
 import { confirmAction } from '../components/confirm-dialog.js';
+import { icon } from '../components/icons.js';
+import { pageHeader, emptyState } from '../utils/ui.js';
 
 export async function renderMatches(container) {
     container.innerHTML = `
@@ -17,13 +19,12 @@ export async function renderMatches(container) {
 
     const activeLeague = await getActiveLeague();
     if (!activeLeague) {
-        container.innerHTML = `
-            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 1.5rem; gap: 1rem; text-align: center;">
-                <div style="font-size: 3rem; opacity: 0.4;">🏟️</div>
-                <h2 style="margin: 0; color: var(--color-text-primary); font-size: 1.4rem;">No hay liga activa</h2>
-                <p style="margin: 0; color: var(--color-text-muted);">Selecciona o crea una liga para ver sus partidos.</p>
-                <a href="#leagues" class="btn btn-primary" style="margin-top: 0.5rem;">Ir a Ligas</a>
-            </div>`;
+        container.innerHTML = emptyState({
+            icon: 'calendar',
+            title: 'No hay liga activa',
+            message: 'Selecciona o crea una liga para ver y programar sus partidos.',
+            action: `<a href="#leagues" class="btn btn-primary">${icon('trophy', { size: 17 })}<span>Ir a Ligas</span></a>`
+        });
         return;
     }
 
@@ -74,22 +75,17 @@ function render(container, activeLeague, teams, matches) {
     const scheduled = matches.filter(m => m.status === 'Programado' || m.status === 'scheduled').length;
 
     container.innerHTML = `
-        <div class="matches-view-wrapper" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div class="matches-view-wrapper" style="display: flex; flex-direction: column; gap: 1.25rem;">
             <!-- Header -->
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
-                <div>
-                    <h1 style="margin: 0 0 0.25rem 0; color: var(--color-text-primary); font-size: 1.6rem; font-weight: 800;">Calendario de Partidos</h1>
-                    <p style="margin: 0; color: var(--color-text-muted); font-size: 0.875rem;">
-                        Liga activa: <strong style="color: #60a5fa;">${activeLeague.name}</strong>
-                        &nbsp;·&nbsp;
-                        ${isLeagueMode ? 'Liga Regular' : 'Eliminación Directa'}
-                    </p>
-                </div>
-                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-                    ${isLeagueMode ? `<button id="btnOpenAddMatch" class="btn btn-primary btn-sm">+ Programar Partido</button>` : ''}
-                    <button id="btnRefreshMatches" class="btn btn-secondary btn-sm" title="Refrescar">🔄</button>
-                </div>
-            </div>
+            ${pageHeader({
+                icon: 'calendar',
+                title: 'Calendario de Partidos',
+                subtitle: `Liga activa: <strong>${activeLeague.name}</strong> &nbsp;·&nbsp; ${isLeagueMode ? 'Liga Regular' : 'Eliminación Directa'}`,
+                actions: `
+                    ${isLeagueMode ? `<button id="btnOpenAddMatch" class="btn btn-primary btn-sm">${icon('plus', { size: 16 })}<span>Programar Partido</span></button>` : ''}
+                    <button id="btnRefreshMatches" class="btn btn-secondary btn-sm btn-icon" title="Refrescar" aria-label="Refrescar partidos">${icon('refresh', { size: 16 })}</button>
+                `
+            })}
 
             <!-- Stats Row -->
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
@@ -256,11 +252,12 @@ function render(container, activeLeague, teams, matches) {
 
     function renderList(matchesToShow) {
         if (matchesToShow.length === 0) {
-            listContainer.innerHTML = `
-                <div style="text-align:center; padding:3rem 1.5rem; color:var(--color-text-muted);">
-                    <div style="font-size:2.5rem; margin-bottom:0.75rem; opacity:0.5;">🏟️</div>
-                    <p style="margin:0;">No hay partidos que coincidan con los filtros.</p>
-                </div>`;
+            listContainer.innerHTML = emptyState({
+                icon: 'calendar',
+                tone: 'muted',
+                title: 'Sin partidos',
+                message: 'No hay partidos que coincidan con los filtros seleccionados.'
+            });
             return;
         }
 

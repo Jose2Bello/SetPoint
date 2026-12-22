@@ -1,28 +1,16 @@
 /* css/layout.css */
-header {
+.site-header {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
-    height: 70px;
     z-index: 1000;
-    backdrop-filter: var(--glass-blur);
-    background: var(--color-header-bg);
-    border-bottom: 1px solid var(--color-border);
-    display: flex;
-    align-items: center;
-    padding: 0 var(--spacing-lg);
-    display: flex;
-    align-items: center;
-     justify-content: space-between;
-    padding: 1rem 2rem;
-    gap: 1.5rem;
 }
 
 main {
     flex: 1;
-    margin-top: 70px;
-    padding: var(--spacing-lg);
+    margin-top: var(--header-height, 72px);
+    padding: var(--spacing-lg) var(--spacing-lg) 2.5rem;
     max-width: 1280px;
     width: 100%;
     margin-left: auto;
@@ -30,15 +18,20 @@ main {
     min-height: calc(100vh - 130px);
 }
 
+main:focus {
+    outline: none;
+}
+
 footer {
-    height: 60px;
+    min-height: 60px;
     background: var(--color-footer-bg);
     border-top: 1px solid var(--color-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 var(--spacing-lg);
-    font-size: 0.875rem;
+    gap: 1rem;
+    padding: 0.75rem var(--spacing-lg);
+    font-size: 0.85rem;
     color: var(--color-text-secondary);
 }
 
@@ -49,14 +42,19 @@ footer {
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--color-bg-base);
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: var(--color-border-hover);
+    background: rgba(255, 255, 255, 0.14);
     border-radius: var(--border-radius-full);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-accent);
+    background: rgba(var(--color-accent-rgb), 0.65);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }

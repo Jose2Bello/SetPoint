@@ -26,13 +26,14 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    
+    <a class="skip-link" href="#app">Saltar al contenido principal</a>
+
     <div id="app-loader" style="position: fixed; inset: 0; background: var(--color-bg-base, #0b0f19); display: flex; align-items: center; justify-content: center; z-index: 9999;">
         <loading-state></loading-state>
     </div>
     <div id="app-wrapper" style="display: none;">
         <league-navbar></league-navbar>
-        <main id="app"></main>
+        <main id="app" tabindex="-1"></main>
         <league-footer></league-footer>
     </div>
 

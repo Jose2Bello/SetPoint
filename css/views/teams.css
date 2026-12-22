@@ -903,4 +903,58 @@
         font-size: 0.65rem;
         max-width: 75px;
     }
-}
+}
+/* ---------- Pestañas de deporte (Equipos) ---------- */
+.sports-tabs-bar {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.25rem;
+}
+
+.sports-tabs-bar .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.sports-tabs-bar .tab-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--color-text-primary);
+}
+
+.sports-tabs-bar .tab-btn.active {
+    background: var(--color-accent);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 6px 16px -8px rgba(var(--color-accent-rgb), 0.8);
+}
+
+.tab-count {
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--border-radius-full);
+    background: rgba(0, 0, 0, 0.25);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.sports-tabs-bar .tab-btn.active .tab-count {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.team-card-actions .btn-icon {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+}

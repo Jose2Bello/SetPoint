@@ -5,6 +5,8 @@ import { teamsDb } from '../db/teams.db.js';
 import { getAllPlayers } from '../db/players.db.js';
 import { standingsService } from '../services/standings.service.js';
 import { getSportConfig } from '../sports-terms.js';
+import { pageHeader, emptyState } from '../utils/ui.js';
+import { icon } from '../components/icons.js';
 
 export async function renderDashboard(container) {
     const rawId = storage.getActiveLeagueId();
@@ -62,16 +64,13 @@ export async function renderDashboard(container) {
     // 1. Inyectar HTML Base
     container.innerHTML = `
         <div class="dashboard-container">
-            <div class="dashboard-header">
-                <div>
-                    <h1>${league.name}</h1>
-                    <p class="text-sm text-muted" style="margin: 0.25rem 0 0 0;">Temporada: <strong>${league.season || 'Sin especificar'}</strong></p>
-                </div>
-                <div class="dashboard-header-info">
-                    <span class="dashboard-badge">${sportTerm.icon} ${sportTerm.name}</span>
-                    <a href="#leagues" class="btn btn-secondary text-sm">Cambiar Liga</a>
-                </div>
-            </div>
+            ${pageHeader({
+                icon: 'trophy',
+                title: league.name,
+                subtitle: `Temporada: <strong>${league.season || 'Sin especificar'}</strong>`,
+                badge: `<span class="dashboard-badge">${sportTerm.icon} ${sportTerm.name}</span>`,
+                actions: `<a href="#leagues" class="btn btn-secondary btn-sm">${icon('refresh', { size: 15 })}<span>Cambiar Liga</span></a>`
+            })}
 
             <!-- Fila de Métricas Rápidas -->
             <div class="metrics-row">
@@ -121,7 +120,7 @@ export async function renderDashboard(container) {
                 <!-- Mini Tabla / Resumen Torneo -->
                 <div class="dashboard-card col-span-12">
                     <div class="dashboard-card-title">
-                        <span>📊 ${isBracketMode ? 'Tabla de Posiciones del Torneo' : 'Resumen del Torneo'} (${modeLabel})</span>
+                        <span class="flex align-center gap-sm">${icon('stats', { size: 17 })} ${isBracketMode ? 'Tabla de Posiciones del Torneo' : 'Resumen del Torneo'} (${modeLabel})</span>
                         ${isBracketMode
                             ? `<a href="#bracket/${league.id}" class="text-sm text-primary">Ver Bracket &rarr;</a>`
                             : `<a href="#stats" class="text-sm text-primary">Tabla Completa &rarr;</a>`}
@@ -182,13 +181,12 @@ export async function renderDashboard(container) {
 }
 
 function renderEmptyState(container, message) {
-    container.innerHTML = `
-        <div class="empty-state-card glass-card text-center" style="padding: 3rem 1.5rem; margin-top: 2rem;">
-            <h2 class="text-xl font-bold mb-2">¡Bienvenido a SetPoint!</h2>
-            <p class="text-secondary mb-4">${message}</p>
-            <a href="#leagues" class="btn btn-primary">Ir a Gestión de Ligas</a>
-        </div>
-    `;
+    container.innerHTML = emptyState({
+        icon: 'trophy',
+        title: '¡Bienvenido a SetPoint!',
+        message: `${message} Crea tu primera liga o activa una existente para empezar.`,
+        action: `<a href="#leagues" class="btn btn-primary">${icon('arrowRight', { size: 17 })}<span>Ir a Gestión de Ligas</span></a>`
+    });
 }
 
 function renderMatchCard(match, teams, emptyText) {

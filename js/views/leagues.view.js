@@ -10,6 +10,8 @@ import { storage } from '../utils/storage.js';
 import { getSportConfig } from '../sports-terms.js';
 import { confirmAction } from '../components/confirm-dialog.js';
 import { toast } from '../components/toast.js';
+import { icon } from '../components/icons.js';
+import { pageHeader, emptyState } from '../utils/ui.js';
 
 let activeResizeHandler = null;
 
@@ -31,27 +33,26 @@ export async function renderLeagueDetail(container, params) {
 
 function renderListView(container, leagues, activeLeagueId) {
     container.innerHTML = `
-        <div class="leagues-header">
-            <div>
-                <h1>Gestión de Ligas</h1>
-                <p class="text-sm text-muted" style="margin: 0.25rem 0 0 0;">Crea, activa o administra tus torneos y brackets deportivos</p>
-            </div>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <label class="btn btn-secondary text-sm" style="cursor: pointer;">
-                    📁 Importar JSON
+        ${pageHeader({
+            icon: 'trophy',
+            title: 'Gestión de Ligas',
+            subtitle: 'Crea, activa o administra tus torneos y brackets deportivos',
+            actions: `
+                <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+                    ${icon('upload', { size: 16 })}
+                    <span>Importar JSON</span>
                     <input type="file" id="importJsonInput" accept=".json" style="display: none;">
                 </label>
-                <button id="btnNewLeague" class="btn btn-primary text-sm">+ Nueva Liga</button>
-            </div>
-        </div>
+                <button id="btnNewLeague" class="btn btn-primary btn-sm">${icon('plus', { size: 16 })}<span>Nueva Liga</span></button>
+            `
+        })}
 
-        ${leagues.length === 0 ? `
-            <div class="glass-card text-center" style="padding: 3rem 1.5rem;">
-                <h2 class="text-xl font-bold mb-2">No hay ligas registradas</h2>
-                <p class="text-secondary mb-4">Crea tu primera liga o importa una existente en formato JSON.</p>
-                <button id="btnNewLeagueEmpty" class="btn btn-primary">Crear Primera Liga</button>
-            </div>
-        ` : `
+        ${leagues.length === 0 ? emptyState({
+            icon: 'trophy',
+            title: 'No hay ligas registradas',
+            message: 'Crea tu primera liga o importa una existente en formato JSON.',
+            action: `<button id="btnNewLeagueEmpty" class="btn btn-primary">${icon('plus', { size: 17 })}<span>Crear primera liga</span></button>`
+        }) : `
             <div class="leagues-grid">
                 ${leagues.map(league => renderLeagueCard(league, Number(activeLeagueId) === Number(league.id))).join('')}
             </div>
@@ -82,11 +83,11 @@ function renderLeagueCard(league, isActive) {
             </div>
 
             <div class="league-actions">
-                <button class="btn btn-sm btn-primary btn-manage" data-id="${league.id}">⚙️ Administrar</button>
-                ${!isActive ? `<button class="btn btn-sm btn-secondary btn-activate" data-id="${league.id}">Activar</button>` : ''}
-                <button class="btn btn-sm btn-secondary btn-edit" data-id="${league.id}">Editar</button>
-                <button class="btn btn-sm btn-secondary btn-export" data-id="${league.id}">Exportar</button>
-                <button class="btn btn-sm btn-danger btn-delete" data-id="${league.id}">Eliminar</button>
+                <button type="button" class="btn btn-sm btn-primary btn-manage" data-id="${league.id}">${icon('settings', { size: 15 })}<span>Administrar</span></button>
+                ${!isActive ? `<button type="button" class="btn btn-sm btn-secondary btn-activate" data-id="${league.id}">${icon('check', { size: 15 })}<span>Activar</span></button>` : ''}
+                <button type="button" class="btn btn-sm btn-secondary btn-edit" data-id="${league.id}">${icon('edit', { size: 15 })}<span>Editar</span></button>
+                <button type="button" class="btn btn-sm btn-secondary btn-export" data-id="${league.id}">${icon('download', { size: 15 })}<span>Exportar</span></button>
+                <button type="button" class="btn btn-sm btn-danger btn-delete" data-id="${league.id}">${icon('trash', { size: 15 })}<span>Eliminar</span></button>
             </div>
         </div>
     `;

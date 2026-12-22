@@ -3,6 +3,8 @@ import { getTeamsByLeague } from '../db/teams.db.js';
 import { getAllPlayers } from '../db/players.db.js';
 import { getAllMatches } from '../db/matches.db.js';
 import { SPORTS, getSportConfig } from '../sports-terms.js';
+import { icon } from '../components/icons.js';
+import { pageHeader, emptyState } from '../utils/ui.js';
 
 // Instancias de gráficos activas para destruirlas antes de re-renderizar
 let activeCharts = [];
@@ -22,24 +24,12 @@ export async function renderStats(container) {
     const activeLeague = await getActiveLeague();
     if (!activeLeague) {
         container.textContent = '';
-        const emptyDiv = document.createElement('div');
-        emptyDiv.className = 'empty-state';
-
-        const h2 = document.createElement('h2');
-        h2.textContent = 'No hay liga activa';
-        emptyDiv.appendChild(h2);
-
-        const p = document.createElement('p');
-        p.textContent = 'Activa o crea una liga para visualizar sus estadísticas.';
-        emptyDiv.appendChild(p);
-
-        const a = document.createElement('a');
-        a.href = '#leagues';
-        a.className = 'btn btn-primary';
-        a.textContent = 'Ir a Ligas';
-        emptyDiv.appendChild(a);
-
-        container.appendChild(emptyDiv);
+        container.innerHTML = emptyState({
+            icon: 'stats',
+            title: 'No hay liga activa',
+            message: 'Activa o crea una liga para visualizar sus estadísticas y análisis.',
+            action: `<a href="#leagues" class="btn btn-primary">${icon('trophy', { size: 17 })}<span>Ir a Ligas</span></a>`
+        });
         return;
     }
 
@@ -89,18 +79,12 @@ export async function renderStats(container) {
     container.textContent = '';
 
     const headerDiv = document.createElement('div');
-    headerDiv.className = 'view-header';
-    const h1 = document.createElement('h1');
-    h1.textContent = 'Estadísticas y Análisis';
-    const pSub = document.createElement('p');
-    pSub.textContent = 'Resumen general de la liga: ';
-    const strongLeague = document.createElement('strong');
-    strongLeague.textContent = `${activeLeague.name}`;
-    strongLeague.style.color = 'var(--color-text-primary)';
-    pSub.appendChild(strongLeague);
-    headerDiv.appendChild(h1);
-    headerDiv.appendChild(pSub);
-    container.appendChild(headerDiv);
+    headerDiv.innerHTML = pageHeader({
+        icon: 'stats',
+        title: 'Estadísticas y Análisis',
+        subtitle: `Resumen general de la liga: <strong>${activeLeague.name}</strong>`
+    });
+    container.appendChild(headerDiv.firstElementChild);
 
     // KPI Cards
     const kpiGrid = document.createElement('div');
